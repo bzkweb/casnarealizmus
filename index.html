@@ -78,6 +78,7 @@ h2{font-size:45px;margin-bottom:0}
 .meta{font-size:18px;line-height:1.55;margin:0 0 14px;padding-left:30px}
 .ann em{font-style:italic}
 .sub{display:block;font-size:24px;line-height:1.15;margin:8px 0}
+.med h3 .yrs{font-weight:400}
 .scanbtn{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;pointer-events:auto}
 .scanbtn:hover,.scanbtn:focus-visible{background:var(--ink);color:#fff}
 .scanbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -362,7 +363,9 @@ function openWork(w){
   if(w.coll[L()]){const em=document.createElement('em');em.textContent=w.coll[L()];dn.appendChild(document.createTextNode('\n'));dn.appendChild(em);}
   const mm=MED[w.author],ml=mm&&mm[lang],ms=document.getElementById('dmed');
   ms.hidden=!ml;
-  if(ml){document.getElementById('dmh').textContent=ml.head;
+  if(ml){const dmh=document.getElementById('dmh'),hm=ml.head.match(/^(.*?)\s*(\(.*\))$/);
+    dmh.textContent=hm?hm[1]+' ':ml.head;
+    if(hm){const yr=document.createElement('span');yr.className='yrs';yr.textContent=hm[2];dmh.appendChild(yr);}
     document.getElementById('dmb').innerHTML=ml.bio.map(x=>'<p>'+x+'</p>').join('');
     document.getElementById('dmr').innerHTML=ml.refs.length?'<h4>'+S().refs+'</h4>'+ml.refs.map(x=>'<p>'+x+'</p>').join(''):'';
     if(lang==='en')document.getElementById('dmr').insertAdjacentHTML('beforeend','<p class="ainote">'+S().ai+'</p>');}
