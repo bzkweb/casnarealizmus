@@ -82,16 +82,16 @@ h2{font-size:45px;margin-bottom:0}
 .scanbtn:hover,.scanbtn:focus-visible{background:var(--ink);color:#fff}
 .scanbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){.scanbtn{top:14px;transform:none}}
-#scand{width:min(520px,calc(100vw - 24px))}
-.scanbox{flex:none;position:relative;background:#000;aspect-ratio:4/3;overflow:hidden}
-#scanv{display:block;width:100%;height:100%;object-fit:cover}
+#scand{--s:min(520px,calc(100vw - 24px),85vh);width:var(--s);height:var(--s);max-height:none;aspect-ratio:1/1}
+.scanbox{flex:1 1 auto;min-height:0;position:relative;background:#000;overflow:hidden}
+#scanv{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .scanframe{position:absolute;top:50%;left:50%;height:68%;aspect-ratio:1/1;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
-.scanmsg{margin:0;padding:14px 18px 18px;font-size:16px;line-height:1.4;color:var(--ink);text-align:center}
+.scanmsg{flex:none;margin:0;padding:14px 18px 18px;font-size:16px;line-height:1.4;color:var(--ink);text-align:center}
 </style>
 </head>
 <body>
 <header>
-  <button class="scanbtn" id="scanb" type="button" aria-label="Naskenovať QR kód" title="Naskenovať QR kód"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.4" d="M3 8V6.8A3.8 3.8 0 0 1 6.8 3H8M16 3h1.2A3.8 3.8 0 0 1 21 6.8V8M3 16v1.2A3.8 3.8 0 0 0 6.8 21H8M16 21h1.2a3.8 3.8 0 0 0 3.8-3.8V16"/><g stroke-width="1.5" stroke-linejoin="miter"><rect x="8.6" y="8.6" width="2.8" height="2.8"/><rect x="12.6" y="8.6" width="2.8" height="2.8"/><rect x="8.6" y="12.6" width="2.8" height="2.8"/></g><path d="M12.9 12.9h1.2v1.2h-1.2zM14.5 14.5h1v1h-1z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="scanbtn" id="scanb" type="button" aria-label="Naskenovať QR kód" title="Naskenovať QR kód"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.4" d="M3 8V6.8A3.8 3.8 0 0 1 6.8 3H8M16 3h1.2A3.8 3.8 0 0 1 21 6.8V8M3 16v1.2A3.8 3.8 0 0 0 6.8 21H8M16 21h1.2a3.8 3.8 0 0 0 3.8-3.8V16"/><path stroke-width="1.4" d="M6.5 12h11"/></svg></button>
   <div class="search">
     <input id="q" type="text" placeholder="Autor – vyberte alebo napíšte meno" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="Autor">
     <div class="btns"><button id="clr" type="button" aria-label="Zrušiť filter" hidden>×</button><button id="drop" type="button" aria-label="Zobraziť zoznam autorov">▾</button></div>
@@ -229,8 +229,8 @@ const MED = {"Adam Šakový":{"en":{"head":"Adam Šakový (1987)","bio":["Adam �
 let lang='sk';try{const sv=localStorage.getItem('lang');if(sv==='en'||sv==='sk')lang=sv}catch(e){}
 const L=()=>lang==='en'?1:0;
 const STR={
-  sk:{ph:'Autor – vyberte alebo napíšte meno',author:'Autor',clr:'Zrušiť filter',drop:'Zobraziť zoznam autorov',close:'Zavrieť',more:'Ďalšie diela autora',refs:'Pozri bližšie',none:'Autor so zadaným menom nie je vo výstave.',noOthers:'Autor nemá vo výstave ďalšie diela.',title:'Čas na realizmus?',ai:'Anglické texty boli preložené pomocou AI.',scan:'Naskenovať QR kód',scanHint:'Namierte kameru na QR kód pri diele.',scanNone:'Tento QR kód nepatrí k žiadnemu dielu.',scanErr:'Kameru sa nepodarilo spustiť. Povoľte prístup ku kamere.',scanUnsup:'Skenovanie QR kódov tento prehliadač nepodporuje.'},
-  en:{ph:'Artist – choose or type a name',author:'Artist',clr:'Clear filter',drop:'Show list of artists',close:'Close',more:'More works by this artist',refs:'Further reading',none:'No artist with this name in the exhibition.',noOthers:'No other works by this artist in the exhibition.',title:'Time for Realism?',ai:'English texts were translated using AI.',scan:'Scan QR code',scanHint:'Point the camera at the QR code next to the artwork.',scanNone:'This QR code does not belong to any artwork.',scanErr:'The camera could not be started. Please allow camera access.',scanUnsup:'This browser does not support QR code scanning.'}
+  sk:{ph:'Autor – vyberte alebo napíšte meno',author:'Autor',clr:'Zrušiť filter',drop:'Zobraziť zoznam autorov',close:'Zavrieť',more:'Ďalšie diela autora',refs:'Pozri bližšie',none:'Autor so zadaným menom nie je vo výstave.',noOthers:'Autor nemá vo výstave ďalšie diela.',title:'Čas na realizmus?',ai:'Anglické texty boli preložené pomocou AI.',scan:'Naskenovať QR kód',scanHint:'Namierte kameru na QR kód na popiske.',scanNone:'Tento QR kód nepatrí k žiadnemu dielu.',scanErr:'Kameru sa nepodarilo spustiť. Povoľte prístup ku kamere.',scanUnsup:'Skenovanie QR kódov tento prehliadač nepodporuje.'},
+  en:{ph:'Artist – choose or type a name',author:'Artist',clr:'Clear filter',drop:'Show list of artists',close:'Close',more:'More works by this artist',refs:'Further reading',none:'No artist with this name in the exhibition.',noOthers:'No other works by this artist in the exhibition.',title:'Time for Realism?',ai:'English texts were translated using AI.',scan:'Scan QR code',scanHint:'Point the camera at the QR code on the label.',scanNone:'This QR code does not belong to any artwork.',scanErr:'The camera could not be started. Please allow camera access.',scanUnsup:'This browser does not support QR code scanning.'}
 };
 const S=()=>STR[lang];
 function applyStatic(){
@@ -398,7 +398,13 @@ function workFromText(t){
   return m?byId[m[1].padStart(2,'0')]:null;
 }
 function stopScan(){clearTimeout(sTimer);clearTimeout(sIdle);if(sStream){sStream.getTracks().forEach(x=>x.stop());sStream=null;}sv.srcObject=null;}
-function loadJsQR(){return new Promise((ok,no)=>{if(window.jsQR)return ok();const el=document.createElement('script');el.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';el.onload=ok;el.onerror=no;document.head.appendChild(el);});}
+function loadJsQR(){
+  const urls=['https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'];
+  const one=u=>new Promise((ok,no)=>{const el=document.createElement('script');el.src=u;el.onload=ok;el.onerror=no;document.head.appendChild(el);});
+  if(window.jsQR)return Promise.resolve();
+  if(!loadJsQR.p)loadJsQR.p=one(urls[0]).catch(()=>one(urls[1])).then(()=>{if(!window.jsQR)throw new Error('jsQR');},e=>{loadJsQR.p=null;throw e;});
+  return loadJsQR.p;
+}
 async function startScan(){
   sm.textContent=S().scanHint;if(!sd.open)sd.showModal();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sm.textContent=S().scanUnsup;return;}
@@ -425,6 +431,7 @@ async function startScan(){
   tick();
 }
 document.getElementById('scanb').addEventListener('click',startScan);
+if(!('BarcodeDetector' in window))loadJsQR().catch(()=>{});
 document.getElementById('scanx').addEventListener('click',()=>sd.close());
 sd.addEventListener('close',stopScan);
 sd.addEventListener('click',e=>{if(e.target===sd)sd.close();});
