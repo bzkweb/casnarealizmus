@@ -75,8 +75,12 @@ body{background:var(--wall);color:var(--ink);font-family:var(--ui)}
 .search input::placeholder{color:var(--ink);opacity:.6;text-overflow:ellipsis}
 .search input{text-overflow:ellipsis}
 .stagewrap{background:rgba(0,0,0,.05);padding:calc(8px + 10px*var(--k,1));transition:padding .25s ease}
+.stagewrap{overflow:hidden}
 #dlg .art{transition:width .25s ease}
-#dlg.small{--k:.4}
+#dlg.small{--k:0}
+#dlg.small .stagewrap{padding:0;overflow:hidden}
+#dlg.small .art{border-width:0;opacity:0}
+#dlg .art{transition:width .25s ease,opacity .25s ease}
 :root{--line:#867231}
 .w,.art{--x:#867231}
 #sug button:hover,#sug button.on,.search .btns button:hover,.search .btns button:focus-visible{background:rgba(134,114,49,.14)}
@@ -402,11 +406,17 @@ document.addEventListener('pointercancel',()=>{outDown=null;});
  addEventListener('scroll',sync);q.addEventListener('focus',()=>{setTimeout(sync,50);setTimeout(sync,300);});q.addEventListener('blur',()=>{hd.style.transform='';});}
 
 /* ===== Popup ===== */
-{const bd=dlg.querySelector('.body'),sw=dlg.querySelector('.stagewrap');
+{const bd=dlg.querySelector('.body'),sw=dlg.querySelector('.stagewrap');let last=0,lock=0,acc=0;
  bd.addEventListener('scroll',()=>{
-  const st=bd.scrollTop,small=dlg.classList.contains('small'),avail=bd.scrollHeight-bd.clientHeight;
-  if(!small&&st>24&&avail>sw.offsetHeight*.6+60)dlg.classList.add('small');
-  else if(small&&st<=2)dlg.classList.remove('small');
+  const st=bd.scrollTop,now=performance.now(),small=dlg.classList.contains('small'),avail=bd.scrollHeight-bd.clientHeight;
+  if(now<lock||st<0||st>avail+1){last=st;acc=0;return;}   /* ignoruj prechody a odpruženie na okraji */
+  const d=st-last;last=st;
+  if(d===0)return;
+  acc=(acc>0)===(d>0)?acc+d:d;
+  if(!small){
+    const freeAvail=avail-sw.offsetHeight;             /* rolovateľná výška po skrytí obrázka */
+    if(acc>40&&st>30&&freeAvail>st+40){dlg.classList.add('small');lock=now+320;acc=0;}
+  }else if(acc<-30||st<=2){dlg.classList.remove('small');lock=now+320;acc=0;}
  },{passive:true});}
 function openWork(w){
   cur=w.id;
