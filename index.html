@@ -429,7 +429,7 @@ function openWork(w){
   if(!others.length)ul.innerHTML='<li style="color:var(--muted);font-size:14px">'+S().noOthers+'</li>';
   others.forEach(o=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=o.author==='Richard Marco'?o.t[L()].replace(/\s*\(.*\)\s*$/,''):o.t[L()];
     b.addEventListener('click',()=>openWork(o));li.appendChild(b);ul.appendChild(li);});
-  if(!dlg.open)dlg.showModal();document.querySelector('.body').scrollTop=0;
+  const rs=()=>{dlg.querySelectorAll('.body').forEach(b=>{b.scrollTop=0;});dlg.scrollTop=0;};rs();if(!dlg.open)dlg.showModal();rs();requestAnimationFrame(()=>{rs();setTimeout(rs,60);});
 }
 document.getElementById('dc').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
@@ -444,7 +444,7 @@ function route(){
   else if(dlg.open)dlg.close();
 }
 addEventListener('hashchange',route);
-dlg.addEventListener('close',()=>{cur=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
+dlg.addEventListener('close',()=>{dlg.querySelectorAll('.body').forEach(x=>{x.scrollTop=0;});cur=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
 
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
 /* ===== Skenovanie QR kódu (ikona vľavo hore) ===== */
