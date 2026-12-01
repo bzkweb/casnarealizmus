@@ -74,13 +74,12 @@ h3{font-size:15px;font-weight:600;margin:0 0 8px}
 body{background:var(--wall);color:var(--ink);font-family:var(--ui)}
 .search input::placeholder{color:var(--ink);opacity:.6;text-overflow:ellipsis}
 .search input{text-overflow:ellipsis}
-.stagewrap{background:rgba(0,0,0,.05);padding:calc(8px + 10px*var(--k,1));transition:padding .25s ease}
-.stagewrap{overflow:hidden}
-#dlg .art{transition:width .25s ease}
-#dlg.small{--k:0}
-#dlg.small .stagewrap{padding:0;overflow:hidden}
-#dlg.small .art{border-width:0;opacity:0}
-#dlg .art{transition:width .25s ease,opacity .25s ease}
+.stagewrap{background:rgba(0,0,0,.05);padding:calc(18px*var(--k,1));overflow:hidden;position:relative;z-index:0;contain:paint}
+#dlg .art{opacity:min(1,calc(var(--k,1)*4))}
+#dlg.anim .stagewrap{transition:padding .25s ease}
+#dlg.anim .art{transition:width .25s ease,opacity .25s ease}
+#dlg .body{position:relative;z-index:1;background:var(--panel)}
+
 :root{--line:#867231}
 .w,.art{--x:#867231}
 #sug button:hover,#sug button.on,.search .btns button:hover,.search .btns button:focus-visible{background:rgba(134,114,49,.14)}
@@ -406,18 +405,23 @@ document.addEventListener('pointercancel',()=>{outDown=null;});
  addEventListener('scroll',sync);q.addEventListener('focus',()=>{setTimeout(sync,50);setTimeout(sync,300);});q.addEventListener('blur',()=>{hd.style.transform='';});}
 
 /* ===== Popup ===== */
-{const bd=dlg.querySelector('.body'),sw=dlg.querySelector('.stagewrap');let last=0,lock=0,acc=0;
- bd.addEventListener('scroll',()=>{
-  const st=bd.scrollTop,now=performance.now(),small=dlg.classList.contains('small'),avail=bd.scrollHeight-bd.clientHeight;
-  if(now<lock||st<0||st>avail+1){last=st;acc=0;return;}   /* ignoruj prechody a odpruženie na okraji */
-  const d=st-last;last=st;
-  if(d===0)return;
-  acc=(acc>0)===(d>0)?acc+d:d;
-  if(!small){
-    const freeAvail=avail-sw.offsetHeight;             /* rolovateľná výška po skrytí obrázka */
-    if(acc>40&&st>30&&freeAvail>st+40){dlg.classList.add('small');lock=now+320;acc=0;}
-  }else if(acc<-30||st<=2){dlg.classList.remove('small');lock=now+320;acc=0;}
- },{passive:true});}
+let popH=0,popA=0;
+{const bd=dlg.querySelector('.body'),sw=dlg.querySelector('.stagewrap');
+ let prog=0,up=0,lock=0,k=1,tm=0,ty=0;
+ const setK=v=>{k=v;if(v>=1)dlg.style.removeProperty('--k');else dlg.style.setProperty('--k',v.toFixed(3));};
+ const par=()=>{const S=Math.min(popH,popA*.9),f=S/popH;return{R:Math.min(popH*.22,popA*.12),T:f>=.7?1:f};};
+ const expand=()=>{prog=0;up=0;if(k>=1)return;dlg.classList.add('anim');setK(1);lock=performance.now()+300;clearTimeout(tm);tm=setTimeout(()=>dlg.classList.remove('anim'),300);};
+ const move=dy=>{
+  if(!popH||popA<80||!dy||performance.now()<lock)return;
+  if(dy>0){up=0;const p=par();prog=Math.min(p.R,prog+dy);setK(1-p.T*prog/p.R);}
+  else{up-=dy;if(k<1&&(up>30||bd.scrollTop<=6))expand();}
+ };
+ window.popReset=()=>{clearTimeout(tm);dlg.classList.remove('anim');prog=0;up=0;lock=0;popH=0;popA=0;setK(1);};
+ window.popMeasure=()=>{popH=sw.offsetHeight;popA=bd.scrollHeight-bd.clientHeight;};
+ bd.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;up=0;},{passive:true});
+ bd.addEventListener('touchmove',e=>{const y=e.touches[0].clientY;move(ty-y);ty=y;},{passive:true});
+ bd.addEventListener('wheel',e=>move(e.deltaY),{passive:true});
+ let ls=0;bd.addEventListener('scroll',()=>{const st=bd.scrollTop,d=st-ls;ls=st;if(d>0)move(d);if(st<=1&&k<1&&performance.now()>=lock)expand();},{passive:true});}
 function openWork(w){
   cur=w.id;
   if(location.hash.slice(1)!==w.id)try{location.hash=w.id}catch(e){}
@@ -447,7 +451,7 @@ function openWork(w){
   if(!others.length)ul.innerHTML='<li style="color:var(--muted);font-size:14px">'+S().noOthers+'</li>';
   others.forEach(o=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=o.author==='Richard Marco'?o.t[L()].replace(/\s*\(.*\)\s*$/,''):o.t[L()];
     b.addEventListener('click',()=>openWork(o));li.appendChild(b);ul.appendChild(li);});
-  const rs=()=>{dlg.classList.remove('small');dlg.querySelectorAll('.body').forEach(b=>{b.scrollTop=0;});dlg.scrollTop=0;};rs();if(!dlg.open)dlg.showModal();rs();requestAnimationFrame(()=>{rs();setTimeout(rs,60);});
+  const rs=()=>{if(window.popReset)popReset();dlg.querySelectorAll('.body').forEach(b=>{b.scrollTop=0;});dlg.scrollTop=0;};rs();if(!dlg.open)dlg.showModal();rs();requestAnimationFrame(()=>{rs();popMeasure();setTimeout(()=>{if(!dlg.querySelector('.body').scrollTop)popMeasure();},60);});
 }
 document.getElementById('dc').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
@@ -462,7 +466,7 @@ function route(){
   else if(dlg.open)dlg.close();
 }
 addEventListener('hashchange',route);
-dlg.addEventListener('close',()=>{dlg.classList.remove('small');dlg.querySelectorAll('.body').forEach(x=>{x.scrollTop=0;});cur=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
+dlg.addEventListener('close',()=>{if(window.popReset)popReset();dlg.querySelectorAll('.body').forEach(x=>{x.scrollTop=0;});cur=null;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
 
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
 /* ===== Skenovanie QR kódu (ikona vľavo hore) ===== */
