@@ -74,10 +74,8 @@ h3{font-size:15px;font-weight:600;margin:0 0 8px}
 body{background:var(--wall);color:var(--ink);font-family:var(--ui)}
 .search input::placeholder{color:var(--ink);opacity:.6;text-overflow:ellipsis}
 .search input{text-overflow:ellipsis}
-.stagewrap{background:rgba(0,0,0,.05);padding:calc(18px*var(--k,1));overflow:hidden;position:relative;z-index:0;contain:paint}
-#dlg .art{opacity:min(1,calc(var(--k,1)*4))}
-#dlg.anim .stagewrap{transition:padding .25s ease}
-#dlg.anim .art{transition:width .25s ease,opacity .25s ease}
+.stagewrap{background:rgba(0,0,0,.05);padding:18px;overflow:hidden}
+#dlg .stagewrap{margin:-20px -24px 20px}
 #dlg .body{position:relative;z-index:1;background:var(--panel)}
 dialog .close{z-index:10}
 
@@ -152,8 +150,8 @@ h2{font-size:45px;margin-bottom:0}
 <div id="note"></div>
 <dialog id="dlg" aria-labelledby="dt">
   <button class="close" id="dc" type="button" aria-label="Zavrieť">×</button>
-  <div class="stagewrap"><div class="art" id="da"></div></div>
   <div class="body">
+    <div class="stagewrap"><div class="art" id="da"></div></div>
     <h2 id="dt"></h2>
     <p class="meta" id="dm"></p>
     <p class="ann" id="dn"></p>
@@ -409,23 +407,7 @@ document.addEventListener('pointercancel',()=>{outDown=null;});
  addEventListener('scroll',sync);q.addEventListener('focus',()=>{setTimeout(sync,50);setTimeout(sync,300);});q.addEventListener('blur',()=>{hd.style.transform='';});}
 
 /* ===== Popup ===== */
-let popH=0,popA=0;
-{const bd=dlg.querySelector('.body'),sw=dlg.querySelector('.stagewrap');
- let prog=0,up=0,lock=0,k=1,tm=0,ty=0;
- const setK=v=>{k=v;if(v>=1)dlg.style.removeProperty('--k');else dlg.style.setProperty('--k',v.toFixed(3));};
- const par=()=>{const S=Math.min(popH,popA*.9),f=S/popH;return{R:Math.min(popH*.16,popA*.1),T:f>=.7?1:f};};
- const expand=()=>{prog=0;up=0;if(k>=1)return;dlg.classList.add('anim');setK(1);lock=performance.now()+300;clearTimeout(tm);tm=setTimeout(()=>dlg.classList.remove('anim'),300);};
- const move=dy=>{
-  if(!popH||popA<80||!dy||performance.now()<lock)return;
-  if(dy>0){up=0;const p=par();prog=Math.min(p.R,prog+dy);setK(1-p.T*prog/p.R);}
-  else{up-=dy;if(k<1&&(up>30||bd.scrollTop<=6))expand();}
- };
- window.popReset=()=>{clearTimeout(tm);dlg.classList.remove('anim');prog=0;up=0;lock=0;popH=0;popA=0;setK(1);};
- window.popMeasure=()=>{popH=sw.offsetHeight;popA=bd.scrollHeight-bd.clientHeight;};
- bd.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;up=0;},{passive:true});
- bd.addEventListener('touchmove',e=>{const y=e.touches[0].clientY;move(ty-y);ty=y;},{passive:true});
- bd.addEventListener('wheel',e=>move(e.deltaY),{passive:true});
- let ls=0;bd.addEventListener('scroll',()=>{const st=bd.scrollTop,d=st-ls;ls=st;if(d>0)move(d*1.6);if(st<=1&&k<1&&performance.now()>=lock)expand();},{passive:true});}
+window.popReset=()=>{};window.popMeasure=()=>{};
 function openWork(w){
   cur=w.id;
   if(location.hash.slice(1)!==w.id)try{location.hash=w.id}catch(e){}
